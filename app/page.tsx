@@ -14,7 +14,7 @@ import "katex/dist/katex.min.css";
 export default function Chat() {
     const [selectedProvider, setSelectedProvider] = useState<string>("openai");
 
-    const { messages, input, handleInputChange, handleSubmit, status } =
+    const { messages, input, handleInputChange, handleSubmit, status, error } =
         useChat({
             api: "/api/chat",
             body: {
@@ -85,6 +85,13 @@ export default function Chat() {
                                     Send
                                 </Button>
                             </form>
+
+                            {error && (
+                                <p role="alert" className="text-sm text-center">
+                                    Message failed. Try again, or refresh the
+                                    page to start a new chat.
+                                </p>
+                            )}
 
                             <p className="text-xs text-center text-muted-foreground">
                                 Using: {selectedProvider}
