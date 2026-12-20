@@ -8,6 +8,7 @@ import {
     checkMessagesSize,
     checkRateLimit,
     checkSameOrigin,
+    readJsonBody,
 } from "@/lib/request-guard";
 
 const jsonResponse = (body: Record<string, unknown>, status: number) =>
@@ -28,8 +29,12 @@ export async function POST(request: NextRequest) {
         const rateLimited = checkRateLimit(request);
         if (rateLimited) return rateLimited;
 
-        const body = await request.json();
-        const { messages, provider = "openai" } = body;
+        const parsed = await readJsonBody(request);
+        if ("error" in parsed) return parsed.error;
+        const { messages, provider = "openai" } = parsed.body as {
+            messages?: Parameters<typeof convertToCoreMessages>[0];
+            provider?: string;
+        };
 
         if (!messages || !Array.isArray(messages)) {
             console.error("Invalid messages array provided");
