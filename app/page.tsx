@@ -9,13 +9,12 @@ import { useTheme } from "next-themes";
 import ReactMarkdown from "react-markdown";
 import remarkMath from "remark-math";
 import rehypeKatex from "rehype-katex";
-import rehypeRaw from "rehype-raw";
 import "katex/dist/katex.min.css";
 
 export default function Chat() {
     const [selectedProvider, setSelectedProvider] = useState<string>("openai");
 
-    const { messages, input, handleInputChange, handleSubmit, status } =
+    const { messages, input, handleInputChange, handleSubmit, status, error } =
         useChat({
             api: "/api/chat",
             body: {
@@ -87,6 +86,13 @@ export default function Chat() {
                                 </Button>
                             </form>
 
+                            {error && (
+                                <p role="alert" className="text-sm text-center">
+                                    Message failed. Try again, or refresh the
+                                    page to start a new chat.
+                                </p>
+                            )}
+
                             <p className="text-xs text-center text-muted-foreground">
                                 Using: {selectedProvider}
                             </p>
@@ -111,10 +117,7 @@ export default function Chat() {
                                             <div className="prose lg:prose-xl dark:prose-invert">
                                                 <ReactMarkdown
                                                     remarkPlugins={[remarkMath]}
-                                                    rehypePlugins={[
-                                                        rehypeKatex,
-                                                        rehypeRaw,
-                                                    ]}
+                                                    rehypePlugins={[rehypeKatex]}
                                                 >
                                                     {m.content}
                                                 </ReactMarkdown>
