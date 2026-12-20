@@ -31,7 +31,7 @@ export async function POST(request: NextRequest) {
 
         const parsed = await readJsonBody(request);
         if ("error" in parsed) return parsed.error;
-        const { messages, provider = "openai" } = parsed.body as {
+        const { messages, provider = "openai" } = (parsed.body ?? {}) as {
             messages?: Parameters<typeof convertToCoreMessages>[0];
             provider?: string;
         };

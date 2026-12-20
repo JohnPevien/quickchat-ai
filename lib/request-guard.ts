@@ -71,7 +71,8 @@ export function checkRateLimit(request: Request): Response | null {
  * request with neither Origin nor Referer is not from the app's UI.
  */
 export function checkSameOrigin(request: Request): Response | null {
-    const host = new URL(request.url).host;
+    // request.url always says localhost under `next start`, so prefer Host.
+    const host = request.headers.get("host") ?? new URL(request.url).host;
     const originHost = headerHost(request.headers.get("origin"));
     const refererHost = headerHost(request.headers.get("referer"));
     const forbidden = () =>
